@@ -16,9 +16,11 @@ define('CERT_DIR',      __DIR__ . '/../certificates/');
 define('CERT_URL',      APP_URL . '/certificates/');
 define('UPLOAD_URL',    APP_URL . '/uploads/');
 
-// ─── Email (optional) ─────────────────────────────────────
+// ─── Email Configuration ──────────────────────────────────
 define('SMTP_FROM',      'noreply@bitcollege.edu');
 define('SMTP_FROM_NAME', 'BitPolyOffice');
+define('MAIL_MODE',      'log'); // 'log' for development, 'php' for production with SMTP, 'smtp' for SMTP server
+define('MAIL_LOG_FILE',  __DIR__ . '/../uploads/email_log.txt');
 
 // ─── Session config for concurrent users ──────────────────
 // Each user gets their own session — no conflict between users
@@ -64,4 +66,28 @@ function getSetting($key, $default = '') {
         }
     }
     return $cache[$key];
+}
+
+// ─── Send Email (logs to file for development) ────────────
+function sendEmail($to, $subject, $message, $headers = '') {
+    if (MAIL_MODE === 'log') {
+        // Development mode: Log emails to file
+        $log = "=== EMAIL LOG ===" . date('Y-m-d H:i:s') . "\n";
+        $log .= "FROM: " . SMTP_FROM_NAME . " <" . SMTP_FROM . ">\n";
+        $log .= "TO: $to\n";
+        $log .= "SUBJECT: $subject\n";
+        $log .= "---\n";
+        $log .= $message . "\n";
+        $log .= "---\n\n";
+        
+        @file_put_contents(MAIL_LOG_FILE, $log, FILE_APPEND);
+        return true;
+    } else {
+        // Production mode: Use PHP mail() function
+        $hdrs = 'From: ' . SMTP_FROM_NAME . ' <' . SMTP_FROM . ">\r\n";
+        $hdrs .= "X-Mailer: PHP/" . phpversion() . "\r\n";
+        if ($headers) $hdrs .= $headers;
+        
+        return @mail($to, $subject, $message, $hdrs);
+    }
 }

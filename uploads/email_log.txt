@@ -1,0 +1,14 @@
+=== EMAIL LOG ===2026-05-07 11:30:05
+FROM: BitPolyOffice <noreply@bitcollege.edu>
+TO: devendrathawari4444@gmail.com
+SUBJECT: Bonafide Certificate Ready — BIT/2026/0001
+---
+Dear Devendra Thawari,
+
+Your Bonafide Certificate (BIT/2026/0001) is ready.
+Login to your portal to view it.
+
+Regards,
+BALLARPUR INSTITUTE OF TECHNOLOGY BALLARPUR
+---
+

@@ -493,6 +493,5 @@ function sendCertificateEmail(int $studentId, array $app, string $filename, stri
     $label   = $type === 'tc' ? 'Transfer Certificate' : 'Bonafide Certificate';
     $subject = "$label Ready — " . $app['serial_number'];
     $body    = "Dear {$s['name']},\n\nYour $label ({$app['serial_number']}) is ready.\nLogin to your portal to view it.\n\nRegards,\n" . getSetting('college_name', 'BIT College');
-    $headers = 'From: ' . getSetting('app_name','BitPolyOffice') . ' <' . SMTP_FROM . ">\r\n";
-    @mail($s['email'], $subject, $body, $headers);
+    sendEmail($s['email'], $subject, $body);
 }

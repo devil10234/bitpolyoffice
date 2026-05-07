@@ -35,10 +35,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
                     $message .= "Login to your portal to view more details.\n\n";
                     $message .= "Regards,\n" . getSetting('college_name', 'BIT Polytechnic');
                     
-                    $headers = 'From: ' . SMTP_FROM_NAME . ' <' . SMTP_FROM . ">\r\n";
-                    $headers .= "X-Mailer: PHP/" . phpversion() . "\r\n";
-                    
-                    if (@mail($to, $subject, $message, $headers)) {
+                    if (sendEmail($to, $subject, $message)) {
                         $emailsSent++;
                     } else {
                         $emailsFailed++;

@@ -32,13 +32,14 @@ if(isset($_GET['action'])){
         // Determine ORIGINAL vs DUPLICATE
         $isDuplicate = $app['print_count'] > 0;
         $file = generateTCPDF($app,$_SESSION['user_name'],$isDuplicate);
-        $db->prepare("UPDATE tc_applications SET certificate_file=?,print_count=print_count+1 WHERE id=?")->execute(array($file,$id));
+        // Don't store filename - generate on-demand instead
+        $db->prepare("UPDATE tc_applications SET print_count=print_count+1 WHERE id=?")->execute(array($id));
         $db->prepare("INSERT INTO audit_logs (ref_id,ref_type,action,performed_by,performed_name,performed_role,remarks) VALUES (?,?,?,?,?,?,?)")
            ->execute(array($id,'tc',$isDuplicate?'TC Duplicate Printed':'TC Original Printed',$uid,$_SESSION['user_name'],'clerk',$isDuplicate?'DUPLICATE':'ORIGINAL'));
         if(!$isDuplicate){
             addNotification($app['student_id'],"Your Transfer Certificate ({$app['serial_number']}) has been printed by the clerk.",'info',$id,'tc');
         }
-        echo '<script>window.open("'.APP_URL.'/certificates/'.htmlspecialchars($file).'","_blank");window.location="'.APP_URL.'/clerk/tc_requests.php?sid='.urlencode(getActiveSid()).'&msg='.urlencode($isDuplicate?'Duplicate TC printed!':'Original TC printed!').'"; </script>';
+        echo '<script>window.open("'.APP_URL.'/includes/download_certificate.php?type=tc&id='.urlencode($id).'&sid='.urlencode(getActiveSid()).'","_blank");window.location="'.APP_URL.'/clerk/tc_requests.php?sid='.urlencode(getActiveSid()).'&msg='.urlencode($isDuplicate?'Duplicate TC printed!':'Original TC printed!').'"; </script>';
         exit;
     }
 }

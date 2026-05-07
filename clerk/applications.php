@@ -22,12 +22,13 @@ if(isset($_GET['action'])){
         $sp->execute(array($app['student_id'])); $stProfile=$sp->fetch();
         if($stProfile) $app=array_merge($stProfile,$app);
         $file=generateBonafidePDF($app,$_SESSION['user_name']);
-        $db->prepare("UPDATE applications SET status='Printed',certificate_file=?,printed_at=NOW(),processed_by=? WHERE id=?")->execute(array($file,$uid,$id));
+        // Don't store filename - generate on-demand instead
+        $db->prepare("UPDATE applications SET status='Printed',printed_at=NOW(),processed_by=? WHERE id=?")->execute(array($uid,$id));
         $db->prepare("INSERT INTO audit_logs (ref_id,ref_type,action,performed_by,performed_name,performed_role) VALUES (?,?,?,?,?,?)")->execute(array($id,'bonafide','Certificate Generated',$uid,$_SESSION['user_name'],'clerk'));
         addNotification($app['student_id'],"Your Bonafide Certificate ({$app['serial_number']}) is ready for download.",'success',$id,'bonafide');
         sendCertificateEmail($app['student_id'],$app,$file,'bonafide');
         // Open PDF in new tab
-        echo '<script>window.open("'.APP_URL.'/certificates/'.htmlspecialchars($file).'","_blank");window.location="'.APP_URL.'/clerk/applications.php?sid='.urlencode(getActiveSid()).'&msg='.urlencode('Certificate generated!').'"; </script>';
+        echo '<script>window.open("'.APP_URL.'/includes/download_certificate.php?type=bonafide&id='.urlencode($id).'&sid='.urlencode(getActiveSid()).'","_blank");window.location="'.APP_URL.'/clerk/applications.php?sid='.urlencode(getActiveSid()).'&msg='.urlencode('Certificate generated!').'"; </script>';
         exit;
     }
 }
@@ -86,8 +87,8 @@ include '../includes/header.php';
             <?php if($a['status']!=='Pending'):?>
             <a href="?action=generate&id=<?=$a['id']?>" class="btn btn-sm btn-app" onclick="return confirm('Generate PDF?')"><i class="bi bi-file-pdf"></i></a>
             <?php endif;?>
-            <?php if($a['certificate_file']):?>
-            <a href="<?=APP_URL?>/certificates/<?=h($a['certificate_file'])?>" target="_blank" class="btn btn-sm btn-gold"><i class="bi bi-eye"></i></a>
+            <?php if($a['status']==='Printed'):?>
+            <a href="<?=APP_URL?>/includes/download_certificate.php?type=bonafide&id=<?=$a['id']?>&sid=<?=urlencode(getActiveSid())?>" class="btn btn-sm btn-gold"><i class="bi bi-download"></i></a>
             <?php endif;?>
           </div>
         </td>

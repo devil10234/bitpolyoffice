@@ -40,7 +40,7 @@ include '../includes/header.php';
         <td class="small"><?=$a['purpose']==='Other'?h($a['other_purpose']):h($a['purpose'])?></td>
         <td class="text-muted small"><?=date('d M Y',strtotime($a['created_at']))?></td>
         <td><span class="sbadge sb-<?=strtolower($a['status'])?>"><?=$a['status']?></span></td>
-        <td><?php if($a['certificate_file']):?><a href="<?=APP_URL?>/certificates/<?=h($a['certificate_file'])?>" target="_blank" class="btn btn-sm btn-gold py-1 px-2"><i class="bi bi-eye"></i></a><?php else:?>—<?php endif;?></td>
+        <td><?php if($a['status']==='Printed'):?><a href="<?=APP_URL?>/includes/download_certificate.php?type=bonafide&id=<?=$a['id']?>&sid=<?=urlencode(getActiveSid())?>" class="btn btn-sm btn-gold py-1 px-2"><i class="bi bi-download"></i></a><?php else:?>—<?php endif;?></td>
       </tr>
       <?php endforeach;?>
       </tbody>

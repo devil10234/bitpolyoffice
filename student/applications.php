@@ -43,8 +43,8 @@ include '../includes/header.php';
           <td><span class="sbadge sb-<?=strtolower($a['status'])?>"><?=$a['status']?></span></td>
           <td class="text-muted small"><?=$a['printed_at']?date('d M Y',strtotime($a['printed_at'])):($a['approved_at']?date('d M Y',strtotime($a['approved_at'])):'—')?></td>
           <td>
-            <?php if($a['status']==='Printed'&&$a['certificate_file']):?>
-            <a href="<?=APP_URL?>/certificates/<?=h($a['certificate_file'])?>" target="_blank" class="btn btn-sm btn-gold"><i class="bi bi-file-earmark-pdf me-1"></i>Download</a>
+            <?php if($a['status']==='Printed'):?>
+            <a href="<?=APP_URL?>/includes/download_certificate.php?type=bonafide&id=<?=$a['id']?>&sid=<?=urlencode(getActiveSid())?>" class="btn btn-sm btn-gold"><i class="bi bi-file-earmark-pdf me-1"></i>Download</a>
             <?php elseif($a['status']==='Pending'):?><span class="text-muted small">⏳ Awaiting</span>
             <?php else:?><span class="text-muted small">Processing</span><?php endif;?>
           </td>
