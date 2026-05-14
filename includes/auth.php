@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/mailer.php';
 
 // ═══════════════════════════════════════════════════════════════════
 // MULTI-USER SAME-BROWSER SESSION SYSTEM

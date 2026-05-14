@@ -20,41 +20,61 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
             if ($sendEmail) {
                 $students = $db->query("SELECT u.email, u.name FROM users u WHERE u.role='student' AND u.is_active=1 AND u.email!='' AND u.email IS NOT NULL")->fetchAll();
                 
-                $emailsSent = 0;
-                $emailsFailed = 0;
-                foreach ($students as $student) {
-                    $to = $student['email'];
-                    $subject = "New Notice: " . $title;
-                    $message = "Dear " . $student['name'] . ",\n\n";
-                    $message .= "A new notice has been posted:\n\n";
-                    $message .= "TITLE: " . $title . "\n\n";
-                    $message .= $content . "\n\n";
-                    $message .= "---\n";
-                    $message .= "Posted by: " . $_SESSION['user_name'] . "\n";
-                    $message .= "Date: " . date('d M Y') . "\n\n";
-                    $message .= "Login to your portal to view more details.\n\n";
-                    $message .= "Regards,\n" . getSetting('college_name', 'BIT Polytechnic');
+                if (!empty($students)) {
+                    $mailer = new Mailer();
+                    $emailsSent = 0;
+                    $emailsFailed = 0;
                     
-                    $headers = 'From: ' . SMTP_FROM_NAME . ' <' . SMTP_FROM . ">\r\n";
-                    $headers .= "X-Mailer: PHP/" . phpversion() . "\r\n";
-                    
-                    if (@mail($to, $subject, $message, $headers)) {
-                        $emailsSent++;
-                    } else {
-                        $emailsFailed++;
+                    foreach ($students as $student) {
+                        $to = $student['email'];
+                        $studentName = $student['name'];
+                        
+                        $subject = "New Notice: " . $title;
+                        
+                        // Create HTML email body for better formatting
+                        $htmlMessage = "<html><body style=\"font-family: Arial, sans-serif; color: #333; line-height: 1.6;\">";
+                        $htmlMessage .= "<div style=\"max-width: 600px; margin: 0 auto;\">";
+                        $htmlMessage .= "<h2 style=\"color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px;\">New Notice</h2>";
+                        $htmlMessage .= "<p style=\"margin-top: 20px;\">Dear <strong>" . htmlspecialchars($studentName) . "</strong>,</p>";
+                        $htmlMessage .= "<p>A new notice has been posted in your portal:</p>";
+                        $htmlMessage .= "<div style=\"background: #f5f5f5; padding: 15px; border-left: 4px solid #3498db; margin: 20px 0;\">";
+                        $htmlMessage .= "<h3 style=\"margin-top: 0; color: #2c3e50;\">" . htmlspecialchars($title) . "</h3>";
+                        $htmlMessage .= "<p>" . nl2br(htmlspecialchars($content)) . "</p>";
+                        $htmlMessage .= "</div>";
+                        $htmlMessage .= "<p style=\"margin-top: 20px; font-size: 12px; color: #666;\">";
+                        $htmlMessage .= "<strong>Posted by:</strong> " . htmlspecialchars($_SESSION['user_name']) . "<br>";
+                        $htmlMessage .= "<strong>Date:</strong> " . date('d M Y H:i') . "<br>";
+                        $htmlMessage .= "</p>";
+                        $htmlMessage .= "<p style=\"margin-top: 30px; padding-top: 15px; border-top: 1px solid #ddd; font-size: 12px; color: #666;\">";
+                        $htmlMessage .= "Please login to your portal for more details and updates.<br>";
+                        $htmlMessage .= "If you have any questions, please contact your clerk.<br>";
+                        $htmlMessage .= "<br>Regards,<br>";
+                        $htmlMessage .= "<strong>" . htmlspecialchars(getSetting('college_name', 'BitPolyOffice')) . "</strong>";
+                        $htmlMessage .= "</p>";
+                        $htmlMessage .= "</div></body></html>";
+                        
+                        if ($mailer->send($to, $subject, $htmlMessage, true)) {
+                            $emailsSent++;
+                        } else {
+                            $emailsFailed++;
+                        }
                     }
-                }
-                
-                $db->prepare("INSERT INTO audit_logs (ref_id, ref_type, action, performed_by, performed_name, performed_role, remarks) VALUES (?, ?, ?, ?, ?, ?, ?)")
-                   ->execute([$noticeId, 'notice', 'Notice Posted with Email', $uid, $_SESSION['user_name'], 'clerk', "Sent: $emailsSent, Failed: $emailsFailed"]);
-                
-                if ($emailsSent > 0) {
-                    $success = "Notice posted and sent to $emailsSent students!";
-                    if ($emailsFailed > 0) {
-                        $success .= " ($emailsFailed failed - check SMTP settings)";
+                    
+                    $db->prepare("INSERT INTO audit_logs (ref_id, ref_type, action, performed_by, performed_name, performed_role, remarks) VALUES (?, ?, ?, ?, ?, ?, ?)")
+                       ->execute([$noticeId, 'notice', 'Notice Posted with Email', $uid, $_SESSION['user_name'], 'clerk', "Sent: $emailsSent, Failed: $emailsFailed"]);
+                    
+                    if ($emailsSent > 0) {
+                        $success = "Notice posted and sent to <strong>$emailsSent student" . ($emailsSent === 1 ? "" : "s") . "</strong>!";
+                        if ($emailsFailed > 0) {
+                            $success .= " <span style=\"color: #f39c12;\">($emailsFailed failed - check SMTP settings)</span>";
+                        }
+                    } else {
+                        $error = "Notice posted but emails failed to send. Check your server's mail configuration or SMTP settings in <code>includes/config.php</code>.";
                     }
                 } else {
-                    $error = "Notice posted but emails failed to send. Check your server's mail configuration or SMTP settings.";
+                    $success = "Notice posted! (No active students found to email)";
+                    $db->prepare("INSERT INTO audit_logs (ref_id, ref_type, action, performed_by, performed_name, performed_role) VALUES (?, ?, ?, ?, ?, ?)")
+                       ->execute([$noticeId, 'notice', 'Notice Posted', $uid, $_SESSION['user_name'], 'clerk']);
                 }
             } else {
                 $db->prepare("INSERT INTO audit_logs (ref_id, ref_type, action, performed_by, performed_name, performed_role) VALUES (?, ?, ?, ?, ?, ?)")

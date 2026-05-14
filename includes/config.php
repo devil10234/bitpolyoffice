@@ -16,9 +16,14 @@ define('CERT_DIR',      __DIR__ . '/../certificates/');
 define('CERT_URL',      APP_URL . '/certificates/');
 define('UPLOAD_URL',    APP_URL . '/uploads/');
 
-// ─── Email (optional) ─────────────────────────────────────
-define('SMTP_FROM',      'noreply@bitcollege.edu');
+// ─── Email (Gmail SMTP) ───────────────────────────────────
+define('SMTP_HOST',      'smtp.gmail.com');
+define('SMTP_PORT',      587);
+define('SMTP_USER',      'devendrathawari4444@gmail.com'); // Gmail address
+define('SMTP_PASS',      'gdej bcwl tafc zqbn');   // App-specific password
+define('SMTP_FROM',      'devendrathawari4444@gmail.com');  // Gmail address
 define('SMTP_FROM_NAME', 'BitPolyOffice');
+define('SMTP_ENABLED',   true); // Set to false to disable email
 
 // ─── Session config for concurrent users ──────────────────
 // Each user gets their own session — no conflict between users
